@@ -35,10 +35,13 @@ export function ScopeChips({ scopes }: { scopes: CircleScope[] }) {
   )
 }
 
-export function when(at: number) {
+export function when(at: number, full = false) {
   const hours = Math.floor((Date.now() - at) / 3_600_000)
   if (hours < 1) return 'hace un momento'
-  if (hours < 24) return `hace ${hours} h`
+  if (hours < 24) {
+    if (!full) return `hace ${hours} h`
+    return hours === 1 ? 'hace 1 hora' : `hace ${hours} horas`
+  }
   const days = Math.floor(hours / 24)
   return days === 1 ? 'ayer' : `hace ${days} días`
 }
@@ -47,9 +50,9 @@ export function sinceWhen(at: number, language: 'es' | 'en', isV3: boolean) {
   const hours = Math.floor((Date.now() - at) / 3_600_000)
   if (isV3 && language === 'en') {
     if (hours < 1) return 'since just now'
-    if (hours < 24) return `for ${hours} hr`
+    if (hours < 24) return hours === 1 ? 'for 1 hour' : `for ${hours} hours`
     const days = Math.floor(hours / 24)
     return days === 1 ? 'since yesterday' : `for ${days} days`
   }
-  return `desde ${when(at).replace('hace ', '')}`
+  return `desde ${when(at, isV3).replace('hace ', '')}`
 }

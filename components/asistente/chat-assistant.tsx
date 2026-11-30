@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import { ButtonLink } from '@/components/button-link'
 import { ChevronLeft, ChevronRight, ListChecks, Mic, SendHorizontal, Sparkles, Square, Volume2, X } from 'lucide-react'
 import { RequireSetup } from '@/components/require-setup'
 import { Screen, ScreenHeader } from '@/components/screen'
@@ -328,13 +328,13 @@ export function ChatAssistant() {
   return (
     <div className="mx-auto flex h-full w-full flex-col lg:max-w-3xl">
       <header className="flex items-center gap-2 border-b border-border/70 bg-background px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
-        <Link
+        <ButtonLink
           href="/"
           aria-label={copy('Volver al inicio')}
           className="flex size-11 shrink-0 items-center justify-center rounded-xl text-primary transition-colors hover:bg-muted"
         >
           <ChevronLeft className="size-6" aria-hidden="true" />
-        </Link>
+        </ButtonLink>
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
           <Sparkles className="size-5" aria-hidden="true" />
         </span>
@@ -345,50 +345,56 @@ export function ChatAssistant() {
             {copy('En línea')} · {copy('Escribe o habla')}
           </p>
         </div>
-        <Link
+        <ButtonLink
           href="/asistente/sesiones"
+          aria-label={version === 'v3' ? `${copy('Ir a')} ${copy('Revisión guiada').toLowerCase()}` : undefined}
           className="flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted"
         >
           <ListChecks className="size-4 text-primary" aria-hidden="true" />
           {copy('Revisión guiada')}
-        </Link>
+        </ButtonLink>
       </header>
 
       <div
         ref={scrollRef}
-        role="log"
-        aria-live="polite"
-        aria-label={copy('Conversación con el asistente')}
         className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
       >
-        <p className="mx-auto w-fit rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-          {copy('Demo: las respuestas son simuladas')}
-        </p>
-        <AssistantBubble
-          message={{
-            id: 'intro',
-            role: 'assistant',
-            text: activeLanguage === 'en'
-              ? `Hello${firstName ? `, ${firstName}` : ''}. I am your digital identity assistant. Type to me or tap the microphone to speak, and I can reply out loud if you prefer.`
-              : `Hola${firstName ? `, ${firstName}` : ''}. Soy tu asistente de identidad digital. Puedes escribirme o pulsar el micrófono para hablar conmigo, y yo te respondo en voz alta si lo prefieres.`,
+        <div
+          role="log"
+          aria-live="polite"
+          aria-label={copy('Conversación con el asistente')}
+          className="space-y-3"
+        >
+          <p className="mx-auto w-fit rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+            {copy('Demo: las respuestas son simuladas')}
+          </p>
+          <AssistantBubble
+            message={{
+              id: 'intro',
+              role: 'assistant',
+              text: activeLanguage === 'en'
+                ? `Hello${firstName ? `, ${firstName}` : ''}. I am your digital identity assistant. Type to me or tap the microphone to speak, and I can reply out loud if you prefer.`
+                : `Hola${firstName ? `, ${firstName}` : ''}. Soy tu asistente de identidad digital. Puedes escribirme o pulsar el micrófono para hablar conmigo, y yo te respondo en voz alta si lo prefieres.`,
 
-          }}
-          reading={false}
-          onToggleReading={undefined}
-        />
-        {state.chat.map((message) =>
-          message.role === 'user' ? (
-            <UserBubble key={message.id} message={message} />
-          ) : (
-            <AssistantBubble
-              key={message.id}
-              message={message}
-              reading={readingId === message.id}
-              onToggleReading={() => toggleReading(message)}
-            />
-          ),
-        )}
-        {typing || phase === 'thinking' ? <TypingBubble /> : null}
+            }}
+            reading={false}
+            onToggleReading={undefined}
+          />
+          {state.chat.map((message) =>
+            message.role === 'user' ? (
+              <UserBubble key={message.id} message={message} />
+            ) : (
+              <AssistantBubble
+                key={message.id}
+                message={message}
+                reading={readingId === message.id}
+                onToggleReading={() => toggleReading(message)}
+              />
+            ),
+          )}
+          {version !== 'v3' && (typing || phase === 'thinking') ? <TypingBubble /> : null}
+        </div>
+        {version === 'v3' && (typing || phase === 'thinking') ? <TypingBubble isV3 /> : null}
       </div>
 
       <div className="border-t border-border/70 bg-card pt-2 pb-3">
@@ -494,14 +500,14 @@ function AssistantBubble({
           {message.actions?.length ? (
             <div className="mt-3 flex flex-col gap-2">
               {message.actions.map((action) => (
-                <Link
+                <ButtonLink
                   key={action.href + action.label}
                   href={action.href}
                   className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/70"
                 >
                   {copy(action.label)}
                   <ChevronRight className="size-4" aria-hidden="true" />
-                </Link>
+                </ButtonLink>
               ))}
             </div>
           ) : null}
@@ -521,15 +527,15 @@ function AssistantBubble({
   )
 }
 
-function TypingBubble() {
+function TypingBubble({ isV3 = false }: { isV3?: boolean }) {
   const copy = usePrototypeCopy()
   return (
-    <div className="flex items-start gap-2" role="status">
+    <div className="flex items-start gap-2" role={isV3 ? undefined : 'status'} aria-hidden={isV3 ? true : undefined}>
       <span className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
         <Sparkles className="size-4" aria-hidden="true" />
       </span>
       <div className="surface flex items-center gap-1.5 rounded-3xl rounded-tl-lg px-4 py-4">
-        <span className="sr-only">{copy('El asistente está escribiendo')}</span>
+        {!isV3 ? <span className="sr-only">{copy('El asistente está escribiendo')}</span> : null}
         {[0, 1, 2].map((i) => (
           <span
             key={i}
@@ -558,8 +564,10 @@ function VoicePanel({
   transcript: string
   onStop: () => void
 }) {
+  const { version } = usePrototype()
   const copy = usePrototypeCopy()
   const active = phase === 'listening' || phase === 'speaking'
+  const silentThinking = version === 'v3' && phase === 'thinking'
   return (
     <div className="flex items-center gap-3 px-4 py-1">
       <div
@@ -577,7 +585,7 @@ function VoicePanel({
           />
         ))}
       </div>
-      <div className="min-w-0 flex-1" role="status" aria-live="polite">
+      <div className="min-w-0 flex-1" role={silentThinking ? undefined : 'status'} aria-live={silentThinking ? 'off' : 'polite'}>
         <p className="text-sm font-semibold">{copy(phaseLabel[phase])}</p>
         <p className="min-h-5 truncate text-sm text-muted-foreground">
           {phase === 'listening' && !transcript ? copy('Habla con normalidad') : transcript ? `«${transcript}»` : ''}

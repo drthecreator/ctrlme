@@ -679,11 +679,15 @@ export function useIdentity() {
   return context
 }
 
-export function formatRelative(timestamp: number | null, now: number) {
+export function formatRelative(timestamp: number | null, now: number, full = false) {
   if (!timestamp) return 'nunca'
   const minutes = Math.floor((now - timestamp) / 60000)
   if (minutes < 1) return 'hace un momento'
-  if (minutes < 60) return `hace ${minutes} min`
+  if (minutes < 60) {
+    if (!full) return `hace ${minutes} min`
+    return minutes === 1 ? 'hace 1 minuto' : `hace ${minutes} minutos`
+  }
   const hours = Math.floor(minutes / 60)
-  return `hace ${hours} h`
+  if (!full) return `hace ${hours} h`
+  return hours === 1 ? 'hace 1 hora' : `hace ${hours} horas`
 }

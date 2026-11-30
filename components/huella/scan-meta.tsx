@@ -2,10 +2,11 @@
 
 import { AtSign, Mail, RefreshCw } from 'lucide-react'
 import { formatRelative, useIdentity } from '@/lib/identity-store'
-import { usePrototypeCopy } from '@/lib/prototype-context'
+import { useIsV3, usePrototypeCopy } from '@/lib/prototype-context'
 
 export function ScanMeta() {
   const { state, update } = useIdentity()
+  const isV3 = useIsV3()
   const copy = usePrototypeCopy()
   const { emails, instagram } = state.identity
 
@@ -34,7 +35,7 @@ export function ScanMeta() {
         className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
         <RefreshCw className="size-3.5" aria-hidden="true" />
-        {copy(formatRelative(state.scannedAt, Date.now()))}
+        {copy(formatRelative(state.scannedAt, Date.now(), isV3))}
         <span className="sr-only">. {copy('Volver a analizar')}</span>
       </button>
     </div>

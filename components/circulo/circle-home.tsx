@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { ButtonLink } from '@/components/button-link'
 import { ChevronRight, Clock, ShieldAlert, ShieldCheck, UserPlus } from 'lucide-react'
 import { BottomSheet } from '@/components/bottom-sheet'
 import { Avatar, ScopeChips, sinceWhen, when } from '@/components/circulo/circle-parts'
@@ -134,7 +134,7 @@ export function CircleHome() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setPendingRevoke(null) }}>
           <section role="alertdialog" aria-modal="true" aria-labelledby="revoke-title" aria-describedby="revoke-description" className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
             <h2 id="revoke-title" className="text-xl font-semibold">{copy('¿Retirar el acceso?')}</h2>
-            <p id="revoke-description" className="mt-2 text-sm leading-relaxed text-muted-foreground">{pendingRevoke.name} {copy('dejará de ver la información que compartes. Puedes volver a invitarle más adelante.')}</p>
+            <p id="revoke-description" role="alert" className="mt-2 text-sm leading-relaxed text-muted-foreground">{pendingRevoke.name} {copy('dejará de ver la información que compartes. Puedes volver a invitarle más adelante.')}</p>
             <div className="mt-6 flex justify-end gap-2">
               <button id="revoke-cancel" type="button" autoFocus onClick={() => setPendingRevoke(null)} className="min-h-11 rounded-xl border border-border bg-background px-4 text-sm font-semibold">{copy('Cancelar')}</button>
               <button type="button" onClick={() => { revoke(pendingRevoke.id); setPendingRevoke(null) }} className="min-h-11 rounded-xl bg-destructive px-4 text-sm font-semibold text-destructive-foreground">{copy('Retirar acceso')}</button>
@@ -155,6 +155,7 @@ function RequestCard({
   onAccept: () => void
   onDecline: () => void
 }) {
+  const isV3 = usePrototype().version === 'v3'
   const copy = usePrototypeCopy()
   return (
     <div className="surface rounded-3xl border-l-4 border-accent p-4">
@@ -163,7 +164,7 @@ function RequestCard({
         <div className="min-w-0">
           <p className="font-semibold">{request.name}</p>
           <p className="text-sm text-muted-foreground">
-            {copy(request.relation)} · {copy(when(request.at))}
+            {copy(request.relation)} · {copy(when(request.at, isV3))}
           </p>
         </div>
       </div>
@@ -194,6 +195,7 @@ function RequestCard({
 }
 
 function MemberCard({ member }: { member: CircleMember }) {
+  const isV3 = usePrototype().version === 'v3'
   const copy = usePrototypeCopy()
   const pending = member.status === 'pendiente'
   const score = memberScore(member)
@@ -202,13 +204,14 @@ function MemberCard({ member }: { member: CircleMember }) {
   const todo = member.tasks.filter((t) => !t.done).length
 
   return (
-    <Link
+    <ButtonLink
       href={`/circulo/${member.id}`}
       className="surface flex min-h-24 items-center gap-3 rounded-3xl p-4 transition-colors hover:bg-muted/40"
     >
+      {isV3 ? <span className="sr-only">{copy('Ir a')} </span> : null}
       <Avatar name={member.name} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{member.name}</span>
+        <span className="block truncate font-semibold">{member.name}{isV3 ? <span className="sr-only">.</span> : null}</span>
         <span className="block text-sm text-muted-foreground">{copy(member.relation)}</span>
         {pending ? (
           <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning">
@@ -233,7 +236,7 @@ function MemberCard({ member }: { member: CircleMember }) {
         </span>
       )}
       <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-    </Link>
+    </ButtonLink>
   )
 }
 

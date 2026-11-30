@@ -313,6 +313,9 @@ const englishText: Record<string, string> = {
   'Añadir persona a mi círculo': 'Add a person to my circle', 'Le enviaremos una solicitud. No verás nada suyo hasta que la acepte.': 'We will send them a request. You will not see anything until they accept.', 'Nombre': 'Name', 'Su correo electrónico': 'Their email address', '¿Qué es para ti?': 'How are they related to you?', '¿Qué le pedirás poder hacer?': 'What would you like to let them do?', 'Confirmo que esta persona me ha dado permiso para pedirle acceso.': 'I confirm this person has given me permission to request access.',   'Enviar solicitud': 'Send request', 'Correo': 'Email', 'pendiente': 'pending', 'alerta nueva': 'new alert', 'Ctrl+Me, ir a Principal': 'Ctrl+Me, go to Home',
   'Añade tu correo primero': 'Add your email first', 'Configurar vigilancia': 'Set up monitoring', 'Saltar al contenido': 'Skip to content',
   '1 min': '1 min', '55 s': '55 sec', '60 s': '60 sec', '2 min': '2 min',
+  '1 minuto': '1 minute', '55 segundos': '55 seconds', '60 segundos': '60 seconds',
+  'Ir a': 'Go to', 'Ir a gestionar a': 'Manage',
+  'Puntos que mejora:': 'Points gained:', 'punto': 'point', 'Duración:': 'Duration:',
   'Buscar: “Bienvenido”, “Confirma tu cuenta”, “Gracias por registrarte”': 'Search: “Welcome,” “Confirm your account,” “Thanks for signing up”',
   'caracol-azul-bicicleta-nube': 'blue-snail-bicycle-cloud', 'Hola Lucía, detectamos un acceso a tu cuenta. Confirma tu identidad aquí.': 'Hi Lucia, we detected a sign-in to your account. Confirm your identity here.',
   'Linterna LED quiere acceder a tus contactos y a tu micrófono.': 'LED Flashlight wants to access your contacts and microphone.',
@@ -592,11 +595,15 @@ export function localize(text: string, language: Language) {
   if (closedSessions) return `${closedSessions[1]} session${closedSessions[1] === '1' ? '' : 's'} closed`
   const trustedDevices = text.match(/^(\d+) (dispositivo marcado|dispositivos marcados) como tuyo$/)
   if (trustedDevices) return `${trustedDevices[1]} device${trustedDevices[1] === '1' ? '' : 's'} marked as yours`
-  const relative = text.match(/^hace (\d+) (min|h|día|días|mes|meses|año|años)$/)
+  const relative = text.match(/^hace (\d+) (min|minuto|minutos|h|hora|horas|día|días|mes|meses|año|años)$/)
   if (relative) {
     const unitMap: Record<string, string> = {
       min: 'min',
+      minuto: 'minute',
+      minutos: 'minutes',
       h: 'hr',
+      hora: 'hour',
+      horas: 'hours',
       día: 'day',
       días: 'days',
       mes: 'month',
@@ -606,6 +613,8 @@ export function localize(text: string, language: Language) {
     }
     return `${relative[1]} ${unitMap[relative[2]] ?? relative[2]} ago`
   }
+  const secondsMatch = text.match(/^(\d+) segundos$/)
+  if (secondsMatch) return `${secondsMatch[1]} seconds`
   if (text === 'hace un momento') return 'Just now'
   if (text === 'un momento') return 'a moment ago'
   if (text === 'ayer') return 'yesterday'

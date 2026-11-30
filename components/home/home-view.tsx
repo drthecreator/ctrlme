@@ -42,7 +42,7 @@ export function HomeView() {
 
   const overviewTitle = isV3 ? t('Tu resumen', prototype.language) : 'Tu resumen'
   const overviewSubtitle = isV3 ? t('Así está hoy tu identidad digital.', prototype.language) : 'Así está hoy tu identidad digital.'
-  const scannedRelative = formatRelative(state.scannedAt, Date.now())
+  const scannedRelative = formatRelative(state.scannedAt, Date.now(), isV3)
 
   return (
     <Screen wide>

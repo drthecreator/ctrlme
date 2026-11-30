@@ -25,7 +25,7 @@ export function AlertsView() {
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted-foreground">
             {copy('Vigilando')} {emails.length} {copy(emails.length === 1 ? 'correo' : 'correos')} · {copy('revisado')}{' '}
-            {copy(formatRelative(state.scannedAt, Date.now()))}
+            {copy(formatRelative(state.scannedAt, Date.now(), isV3))}
           </span>
           <span className="block truncate text-[0.9375rem] font-medium">{emails.map((e) => e.address).join(', ')}</span>
         </span>
