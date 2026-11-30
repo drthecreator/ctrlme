@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Check, Info, ScanSearch } from 'lucide-react'
 import { ScoreRing } from '@/components/score-gauge'
@@ -42,8 +42,24 @@ export function AssessmentForm() {
 
   const { total, metrics } = computeScore(state)
   const level = getLevel(total)
+  const [announcedResult, setAnnouncedResult] = useState('')
+  const initialScoreRef = useRef<number | null>(null)
   const isLast = step === STEPS.length - 1
   const progress = ((step + 1) / STEPS.length) * 100
+
+  useEffect(() => {
+    if (!isV3) return
+    if (initialScoreRef.current === null) {
+      initialScoreRef.current = total
+      return
+    }
+    if (initialScoreRef.current === total) return
+    const timer = window.setTimeout(() => {
+      initialScoreRef.current = total
+      setAnnouncedResult(`${copy('Tu puntuación')}: ${total} ${copy('de 100')}, ${copy(level.label)}.`)
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [isV3, total, level.label, language])
 
   const goTo = (next: number) => {
     setStep(next)
@@ -383,13 +399,18 @@ export function AssessmentForm() {
         </h2>
         <div className="flex items-center gap-4">
           <ScoreRing score={total} />
-          <div role="status" aria-live="polite" aria-atomic="true">
+          <div role={isV3 ? undefined : 'status'} aria-live={isV3 ? undefined : 'polite'} aria-atomic={isV3 ? undefined : true}>
             <p className="text-sm text-muted-foreground">{copy('Tu puntuación')}</p>
             <p className="sr-only">{total} {copy('de 100')}.</p>
             <p className={cn('mt-0.5 font-serif text-[1.75rem] leading-tight', toneStyles[level.tone].text)}>
               {copy(level.label)}
             </p>
           </div>
+          {isV3 ? (
+            <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {announcedResult}
+            </p>
+          ) : null}
         </div>
 
         <dl className="mt-5 flex flex-col gap-4">

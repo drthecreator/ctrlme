@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ButtonLink } from '@/components/button-link'
 import {
   AtSign,
   BadgeCheck,
@@ -84,7 +85,7 @@ export function ProfileSettings() {
         </div>
       </section>
 
-      <Link
+      <ButtonLink
         href="/circulo"
         className="surface flex min-h-16 items-center gap-3 rounded-3xl p-4 transition-colors hover:bg-muted/40"
       >
@@ -98,7 +99,7 @@ export function ProfileSettings() {
           </span>
         </span>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
-      </Link>
+      </ButtonLink>
 
       {isV3 ? (
         <Group title={prototype.language === 'en' ? 'Accessibility' : 'Accesibilidad'} hint={prototype.language === 'en' ? 'Your preferences are saved on this device.' : 'Tus preferencias se guardan en este dispositivo.'}>
@@ -334,7 +335,7 @@ export function ProfileSettings() {
             >
               <section role="alertdialog" aria-modal="true" aria-labelledby={`${id}-delete-title`} aria-describedby={`${id}-delete-description`} className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
                 <h2 id={`${id}-delete-title`} className="text-xl font-semibold">{copy('Borrar todos tus datos')}</h2>
-                <p id={`${id}-delete-description`} className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy('Esta acción no se puede deshacer. Se eliminarán tu perfil, preferencias y acciones guardadas.')}</p>
+                <p id={`${id}-delete-description`} role="alert" className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy('Esta acción no se puede deshacer. Se eliminarán tu perfil, preferencias y acciones guardadas.')}</p>
                 <div className="mt-6 flex justify-end gap-2">
                   <Button id="delete-account-cancel" variant="outline" size="touch-sm" autoFocus onClick={() => setConfirmDelete(false)}>{copy('Cancelar')}</Button>
                   <Button variant="destructive" size="touch-sm" onClick={() => { reset(); router.push('/') }}>{copy('Sí, borrar todo')}</Button>

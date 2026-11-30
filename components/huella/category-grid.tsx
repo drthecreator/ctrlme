@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
+import { ButtonLink } from '@/components/button-link'
 import { useIsV3, usePrototypeCopy } from '@/lib/prototype-context'
 import { ArrowRight, Briefcase, Lock, MapPin, Share2, UserRound, type LucideIcon } from 'lucide-react'
 import { BottomSheet } from '@/components/bottom-sheet'
@@ -227,10 +227,14 @@ function CategoryDetail({ category, isV3 }: { category: Category; isV3: boolean 
         ))}
       </ol>
 
-      <Link href={category.action.href} className={cn(buttonVariants({ size: 'touch' }), 'mt-6 w-full')}>
+      <ButtonLink
+        href={category.action.href}
+        aria-label={isV3 && !/^(ir a|go to) /i.test(copy(category.action.label)) ? `${copy('Ir a')} ${copy(category.action.label).toLowerCase()}` : undefined}
+        className={cn(buttonVariants({ size: 'touch' }), 'mt-6 w-full')}
+      >
         {copy(category.action.label)}
         <ArrowRight aria-hidden="true" />
-      </Link>
+      </ButtonLink>
     </div>
   )
 }

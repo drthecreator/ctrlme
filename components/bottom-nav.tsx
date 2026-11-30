@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { ButtonLink } from '@/components/button-link'
 import {
   Bell,
   BookOpen,
@@ -66,9 +66,10 @@ export function BottomNav() {
           const active = isActive(pathname, matches)
           return (
             <li key={href}>
-              <Link
+              <ButtonLink
                 href={href}
                 aria-current={active ? 'page' : undefined}
+                aria-label={version === 'v3' ? `${copy('Ir a')} ${copy(label)}${badge ? `, ${badge} ${copy('alerta nueva')}` : ''}` : undefined}
                 className={cn(
                   'group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs transition-colors',
                   active ? 'font-semibold text-primary' : 'font-medium text-muted-foreground hover:text-foreground',
@@ -89,7 +90,7 @@ export function BottomNav() {
                   ) : null}
                 </span>
                 {copy(label)}
-              </Link>
+              </ButtonLink>
             </li>
           )
         })}
@@ -104,9 +105,10 @@ function SideLink({ href, label, icon: Icon, matches, badge, pathname }: NavItem
   const active = isActive(pathname, matches)
   return (
     <li>
-      <Link
+      <ButtonLink
         href={href}
         aria-current={active ? 'page' : undefined}
+        aria-label={version === 'v3' ? `${copy('Ir a')} ${label}${badge ? `, ${badge} ${copy('pendiente')}` : ''}` : undefined}
         className={cn(
           'group relative flex min-h-12 items-center gap-3 rounded-2xl px-3 text-[0.9375rem] transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none',
           active
@@ -129,7 +131,7 @@ function SideLink({ href, label, icon: Icon, matches, badge, pathname }: NavItem
             <span className="sr-only"> {copy('pendiente')}</span>
           </span>
         ) : null}
-      </Link>
+      </ButtonLink>
     </li>
   )
 }
@@ -164,7 +166,7 @@ export function SideNav() {
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-transparent bg-brand-surface px-4 py-6 text-brand-surface-foreground lg:flex xl:w-72 dark:border-border">
-      <Link
+      <ButtonLink
         href="/"
         className="flex items-center gap-3 rounded-2xl px-2 py-1 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         aria-label={copy('Ctrl+Me, ir a Principal')}
@@ -175,7 +177,7 @@ export function SideNav() {
         <span className="font-serif text-[1.75rem] leading-none tracking-tight" aria-hidden="true">
           Ctrl<span className="text-accent">+</span>Me
         </span>
-      </Link>
+      </ButtonLink>
 
       <nav aria-label={copy('Navegación principal')} className="mt-9 flex flex-col gap-6">
         <div>
@@ -200,9 +202,10 @@ export function SideNav() {
         </div>
       </nav>
 
-      <Link
+      <ButtonLink
         href="/asistente"
         aria-current={assistantActive ? 'page' : undefined}
+        aria-label={version === 'v3' ? `${copy('Ir a')} ${copy('Asistente')}` : undefined}
         className={cn(
           'group mt-8 flex items-center gap-3 rounded-3xl border p-3.5 transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none',
           assistantActive
@@ -228,7 +231,7 @@ export function SideNav() {
           className="size-4 shrink-0 opacity-70 transition-transform group-hover:translate-x-0.5"
           aria-hidden="true"
         />
-      </Link>
+      </ButtonLink>
 
       <div className="mt-auto flex flex-col gap-3 pt-8">
         <PrototypeShortcutsButton />
@@ -236,9 +239,10 @@ export function SideNav() {
           <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
           {copy('Tus datos están cifrados y son solo tuyos.')}
         </p>
-        <Link
+        <ButtonLink
           href="/perfil"
           aria-current={profileActive ? 'page' : undefined}
+          aria-label={version === 'v3' ? `${copy('Ir a')} ${name || copy('Mi perfil')}` : undefined}
           className={cn(
             'flex items-center gap-3 rounded-2xl border p-3 transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none',
             profileActive
@@ -256,7 +260,7 @@ export function SideNav() {
             <span className="block truncate text-[0.9375rem] font-semibold">{name || copy('Mi perfil')}</span>
             <span className="block truncate text-xs text-brand-surface-foreground/75">{email}</span>
           </span>
-        </Link>
+        </ButtonLink>
       </div>
     </aside>
   )

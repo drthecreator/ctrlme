@@ -302,7 +302,7 @@ function EmailStep({
           type="email"
           inputMode="email"
           autoComplete="email"
-          required
+          required={isV3 ? undefined : true}
           autoCapitalize="none"
           spellCheck={false}
           value={email}
@@ -346,7 +346,7 @@ function EmailStep({
               setErrors((prev) => ({ ...prev, consent: undefined }))
             }
           }}
-          required
+          required={isV3 ? undefined : true}
           aria-invalid={errors.consent ? true : undefined}
           aria-describedby={errors.consent ? `${id}-consent-error` : undefined}
           className="peer sr-only"
@@ -623,15 +623,28 @@ function ScanStep({ identity, onDone }: { identity: Identity; onDone: () => void
       <h1 tabIndex={-1} className="mt-6 text-center font-serif text-[2.25rem] leading-tight tracking-tight">
         {finished ? copyText('Análisis completado', 'Scan complete', isV3, language) : copyText('Analizando tu huella', 'Analyzing your digital footprint', isV3, language)}
       </h1>
-      <p
-        className="mt-1 text-center text-[0.9375rem] text-muted-foreground"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {finished ? copyText('Ya tenemos tu primera puntuación.', 'Your first score is ready.', isV3, language) : isV3 && language === 'en' ? `${completed + 1} of ${checks.length} checks` : `${completed + 1} de ${checks.length} comprobaciones`}
-        {!finished ? <span className="sr-only">: {checks[completed]?.label}</span> : null}
-      </p>
+      {isV3 && finished ? (
+        <p
+          key="scan-done"
+          className="mt-1 text-center text-[0.9375rem] text-muted-foreground"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
+          {copyText('Ya tenemos tu primera puntuación.', 'Your first score is ready.', true, language)}
+        </p>
+      ) : (
+        <p
+          key="scan-progress"
+          className="mt-1 text-center text-[0.9375rem] text-muted-foreground"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {finished ? copyText('Ya tenemos tu primera puntuación.', 'Your first score is ready.', isV3, language) : isV3 && language === 'en' ? `${completed + 1} of ${checks.length} checks` : `${completed + 1} de ${checks.length} comprobaciones`}
+          {!finished ? <span className="sr-only">: {checks[completed]?.label}</span> : null}
+        </p>
+      )}
 
       <ol className="surface mt-8 overflow-hidden rounded-3xl">
         {checks.map((check, index) => {

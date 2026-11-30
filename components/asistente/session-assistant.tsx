@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { ButtonLink } from '@/components/button-link'
 import {
   ArrowRight,
   Check,
@@ -26,7 +26,7 @@ import {
   type SessionKind,
 } from '@/lib/identity-store'
 import { cn } from '@/lib/utils'
-import { usePrototypeCopy } from '@/lib/prototype-context'
+import { useIsV3, usePrototypeCopy } from '@/lib/prototype-context'
 
 const kindIcon: Record<SessionKind, LucideIcon> = {
   iphone: Smartphone,
@@ -38,6 +38,7 @@ type Phase = { type: 'intro' } | { type: 'session'; id: string } | { type: 'pass
 
 export function SessionAssistant() {
   const { state, update } = useIdentity()
+  const isV3 = useIsV3()
   const copy = usePrototypeCopy()
   const [queue] = useState(() => getSuspiciousSessions(state).map((s) => s.id))
   const [startScore] = useState(() => computeScore(state).total)
@@ -58,7 +59,7 @@ export function SessionAssistant() {
     return (
       <Panel>
         <IconBadge icon={Globe} />
-        <h2 className="mt-4 font-serif text-[1.75rem] leading-tight">{copy('Conecta tu cuenta de Google')}</h2>
+        <h2 className="mt-4 font-serif text-[1.75rem] leading-tight">{copy('Conecta tu cuenta de Google')}{isV3 ? <span className="sr-only">.</span> : null}</h2>
         <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
           {copy('Así podremos ver qué dispositivos tienen tu sesión abierta. Acceso de solo lectura.')}
         </p>
@@ -77,13 +78,13 @@ export function SessionAssistant() {
     return (
       <Panel>
         <IconBadge icon={ShieldCheck} tone="success" />
-        <h2 className="mt-4 font-serif text-[1.75rem] leading-tight">{copy('No hay sesiones sospechosas')}</h2>
+        <h2 className="mt-4 font-serif text-[1.75rem] leading-tight">{copy('No hay sesiones sospechosas')}{isV3 ? <span className="sr-only">.</span> : null}</h2>
         <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
           {copy('Todos los dispositivos conectados están revisados.')}
         </p>
-        <Link href="/" className={cn(buttonVariants({ size: 'touch' }), 'mt-5 w-full')}>
+        <ButtonLink href="/" className={cn(buttonVariants({ size: 'touch' }), 'mt-5 w-full')}>
           {copy('Volver al inicio')}
-        </Link>
+        </ButtonLink>
       </Panel>
     )
   }
@@ -121,7 +122,7 @@ export function SessionAssistant() {
           <Panel align="start">
             <IconBadge icon={ShieldCheck} />
             <h2 className="mt-4 font-serif text-[1.75rem] leading-tight text-balance">
-              {copy(`Revisemos ${queue.length} ${queue.length === 1 ? 'dispositivo' : 'dispositivos'} juntos`)}
+              {copy(`Revisemos ${queue.length} ${queue.length === 1 ? 'dispositivo' : 'dispositivos'} juntos`)}{isV3 ? <span className="sr-only">.</span> : null}
             </h2>
             <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
               {copy('Te mostraremos cada sesión abierta en tu cuenta de Google. Solo tienes que decirnos si la reconoces.')}
@@ -143,7 +144,7 @@ export function SessionAssistant() {
         {phase.type === 'password' ? (
           <Panel align="start">
             <IconBadge icon={KeyRound} tone="warning" />
-            <h2 className="mt-4 font-serif text-[1.75rem] leading-tight text-balance">{copy('Cambia tu contraseña de Google')}</h2>
+            <h2 className="mt-4 font-serif text-[1.75rem] leading-tight text-balance">{copy('Cambia tu contraseña de Google')}{isV3 ? <span className="sr-only">.</span> : null}</h2>
             <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
               {copy('Si alguien tenía tu sesión abierta, podría conocer tu clave. Cambiarla cierra cualquier acceso restante.')}
             </p>
@@ -184,6 +185,7 @@ export function SessionAssistant() {
 
 function SessionReview({ id, onDecided }: { id: string; onDecided: () => void }) {
   const { state, update } = useIdentity()
+  const isV3 = useIsV3()
   const copy = usePrototypeCopy()
   const session = SESSIONS.find((s) => s.id === id)!
   const Icon = kindIcon[session.kind]
@@ -202,7 +204,7 @@ function SessionReview({ id, onDecided }: { id: string; onDecided: () => void })
         </span>
         <div className="min-w-0">
           <h2 id={`session-${id}`} className="text-lg leading-tight font-semibold">
-            {copy(session.device)}
+            {copy(session.device)}{isV3 ? <span className="sr-only">.</span> : null}
           </h2>
           <p className="text-sm text-muted-foreground">{copy(session.browser)}</p>
         </div>
@@ -243,6 +245,7 @@ function Summary({
   passwordChanged: boolean
 }) {
   const { state } = useIdentity()
+  const isV3 = useIsV3()
   const copy = usePrototypeCopy()
   const score = computeScore(state).total
   const closed = queue.filter((id) => state.sessionStatus[id] === 'closed').length
@@ -251,7 +254,7 @@ function Summary({
   return (
     <Panel>
       <IconBadge icon={ShieldCheck} tone="success" />
-      <h2 className="mt-4 font-serif text-[2rem] leading-tight">{copy('Cuenta asegurada')}</h2>
+      <h2 className="mt-4 font-serif text-[2rem] leading-tight">{copy('Cuenta asegurada')}{isV3 ? <span className="sr-only">.</span> : null}</h2>
       <p className="mt-1 text-[0.9375rem] text-muted-foreground">
         {copy('Tu puntuación ha subido de')} {startScore} {copy('a')}{' '}
         <strong className="font-semibold text-success">{score}</strong>.
@@ -263,13 +266,13 @@ function Summary({
         ) : null}
         {passwordChanged ? <SummaryRow text="Contraseña de Google actualizada" /> : null}
       </ul>
-      <Link href="/plan" className={cn(buttonVariants({ size: 'touch' }), 'mt-6 w-full')}>
+      <ButtonLink href="/plan" className={cn(buttonVariants({ size: 'touch' }), 'mt-6 w-full')}>
         {copy('Siguiente mejora')}
         <ArrowRight aria-hidden="true" />
-      </Link>
-      <Link href="/" className={cn(buttonVariants({ variant: 'ghost', size: 'touch' }), 'mt-2 w-full')}>
+      </ButtonLink>
+      <ButtonLink href="/" className={cn(buttonVariants({ variant: 'ghost', size: 'touch' }), 'mt-2 w-full')}>
         {copy('Volver al inicio')}
-      </Link>
+      </ButtonLink>
     </Panel>
   )
 }

@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ButtonLink } from '@/components/button-link'
 import { Check, ChevronLeft, Clock, Lock, ShieldAlert } from 'lucide-react'
 import { Avatar, ScopeChips, when } from '@/components/circulo/circle-parts'
 import { ScoreRing } from '@/components/score-gauge'
@@ -15,12 +15,13 @@ import {
   type CircleMember,
 } from '@/lib/circle'
 import { useIdentity } from '@/lib/identity-store'
-import { usePrototypeCopy } from '@/lib/prototype-context'
+import { useIsV3, usePrototypeCopy } from '@/lib/prototype-context'
 import { cn } from '@/lib/utils'
 
 export function MemberDetail({ id }: { id: string }) {
   const router = useRouter()
   const { state, update } = useIdentity()
+  const isV3 = useIsV3()
   const copy = usePrototypeCopy()
   const [confirmingRemove, setConfirmingRemove] = useState(false)
   const member = state.circle.members.find((m) => m.id === id)
@@ -189,12 +190,12 @@ export function MemberDetail({ id }: { id: string }) {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className={cn('font-semibold', task.done && 'text-muted-foreground line-through')}>
-                          {copy(task.title)}
+                          {copy(task.title)}{isV3 ? <span className="sr-only">.</span> : null}
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{copy(task.detail)}</p>
                       </div>
                       <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success">
-                        +{task.gain}
+                        {isV3 ? <span className="sr-only">{copy('Puntos que mejora:')} </span> : null}+{task.gain}{isV3 ? <span className="sr-only"> {copy('puntos')}.</span> : null}
                       </span>
                     </div>
                     {task.done ? null : canAct ? (
@@ -240,7 +241,7 @@ export function MemberDetail({ id }: { id: string }) {
                       className="absolute top-1.5 -left-[1.4rem] size-2.5 rounded-full bg-primary"
                     />
                     {copy(entry.text)}
-                    <span className="block text-xs text-muted-foreground">{copy(when(entry.at))}</span>
+                    <span className="block text-xs text-muted-foreground">{copy(when(entry.at, isV3))}</span>
                   </li>
                 ))}
               </ol>
@@ -253,7 +254,7 @@ export function MemberDetail({ id }: { id: string }) {
         <div className="mx-5 mt-6">
           {confirmingRemove ? (
             <div className="rounded-3xl border border-border p-4">
-              <p className="text-sm leading-relaxed">
+              <p role={isV3 ? 'alert' : undefined} className="text-sm leading-relaxed">
                 {copy(`Dejarás de ver y gestionar la identidad de ${first}. Sus datos no se borran.`)}
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -291,12 +292,12 @@ export function MemberDetail({ id }: { id: string }) {
 function BackLink() {
   const copy = usePrototypeCopy()
   return (
-    <Link
+    <ButtonLink
       href="/circulo"
       className="inline-flex min-h-11 items-center gap-1 rounded-xl pr-3 pl-1.5 text-[0.9375rem] font-medium text-primary transition-colors hover:bg-muted"
     >
       <ChevronLeft className="size-5" aria-hidden="true" />
       {copy('Mi círculo')}
-    </Link>
+    </ButtonLink>
   )
 }

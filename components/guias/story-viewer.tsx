@@ -152,7 +152,7 @@ export function StoryViewer({ pill, onClose }: { pill: Pill | null; onClose: () 
             </div>
 
             <p className="text-sm font-semibold tracking-[0.12em] text-accent uppercase">
-              {index + 1} {copy('de')} {slides.length} · {copy(formatDuration(pill.seconds))}
+              {index + 1} {copy('de')} {slides.length} · {copy(formatDuration(pill.seconds, isV3))}
             </p>
             <h2
               aria-live="polite"

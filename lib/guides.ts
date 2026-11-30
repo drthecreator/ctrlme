@@ -55,7 +55,8 @@ export type Pill = {
   next?: { label: string; href: string }
 }
 
-export function formatDuration(seconds: number) {
+export function formatDuration(seconds: number, full = false) {
+  if (full) return seconds >= 60 ? '1 minuto' : `${seconds} segundos`
   return seconds >= 60 ? '1 min' : `${seconds} s`
 }
 

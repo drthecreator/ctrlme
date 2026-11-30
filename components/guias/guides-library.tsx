@@ -42,7 +42,7 @@ export function GuidesLibrary() {
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg leading-snug font-semibold text-balance">{copy(pill.title)}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {copy(formatDuration(pill.seconds))} · {copy('Historia visual')} · {copy(categoryLabel[pill.category])}
+                    {copy(formatDuration(pill.seconds, isV3))} · {copy('Historia visual')} · {copy(categoryLabel[pill.category])}
                   </p>
                   <button
                     type="button"
@@ -104,15 +104,18 @@ export function GuidesLibrary() {
                     <Play className="size-3.5 translate-x-px fill-current" />
                   </span>
                   <span className="absolute right-2 bottom-2 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-card-foreground shadow-xs ring-1 ring-border/50">
-                    {copy(formatDuration(pill.seconds))}
+                    {copy(formatDuration(pill.seconds, isV3))}
                   </span>
                 </span>
                 <span className="flex flex-1 flex-col p-3.5">
                   <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    {copy(categoryLabel[pill.category])}
+                    {copy(categoryLabel[pill.category])}{isV3 ? <span className="sr-only">.</span> : null}
                   </span>
-                  <span className="mt-1 text-[0.9375rem] leading-snug font-semibold text-balance">{copy(pill.title)}</span>
+                  <span className="mt-1 text-[0.9375rem] leading-snug font-semibold text-balance">{copy(pill.title)}{isV3 ? <span className="sr-only">.</span> : null}</span>
                   <span className="mt-1.5 text-sm leading-snug text-muted-foreground">{copy(pill.summary)}</span>
+                  {isV3 ? (
+                    <span className="sr-only"> {copy('Duración:')} {copy(formatDuration(pill.seconds, true))}.</span>
+                  ) : null}
                 </span>
               </button>
             </li>

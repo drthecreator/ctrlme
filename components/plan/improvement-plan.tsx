@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { ButtonLink } from '@/components/button-link'
 import { ArrowRight, Check, PartyPopper } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { computeScore, getPlan, useIdentity } from '@/lib/identity-store'
@@ -89,17 +89,19 @@ export function ImprovementPlan() {
                     {isCompleted ? <Check className="size-4" aria-hidden="true" /> : index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-[0.9375rem] leading-snug font-semibold text-balance">{copy(item.title)}</h2>
+                    <h2 className="text-[0.9375rem] leading-snug font-semibold text-balance">{copy(item.title)}{isV3 ? <span className="sr-only">.</span> : null}</h2>
                     <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{copy(item.description)}</p>
                   </div>
                   {isCompleted ? <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">{copy('Completada')}</span> : (
-                    <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success tabular-nums">+{item.gain}<span className="sr-only"> {copy('puntos')}</span></span>
+                    <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success tabular-nums">
+                      {isV3 ? <span className="sr-only">{copy('Puntos que mejora:')} </span> : null}+{item.gain}<span className="sr-only"> {copy('puntos')}{isV3 ? '.' : ''}</span>
+                    </span>
                   )}
                 </div>
                 {!isCompleted && (item.href || item.selfFix) ? (
                   <div className="mt-3 flex flex-wrap gap-2 sm:pl-11">
                     {item.href && item.hrefLabel ? (
-                      <Link
+                      <ButtonLink
                         href={item.href}
                         className={cn(
                           buttonVariants({ variant: isV3 ? 'outline' : item.selfFix ? 'outline' : 'default', size: 'touch-sm' }),
@@ -107,7 +109,7 @@ export function ImprovementPlan() {
                         )}
                       >
                         {copy(item.hrefLabel)}
-                      </Link>
+                      </ButtonLink>
                     ) : null}
                     {item.selfFix ? (
                       <Button
